@@ -3,6 +3,10 @@ import { OTP_CONFIG } from './otp'
 
 let resend: Resend | null = null
 
+function getEmailFrom(): string {
+	return process.env.EMAIL_FROM || 'Tidrapport <noreply@timereport.svens.tech>'
+}
+
 function getResendClient(): Resend {
 	if (!resend) {
 		resend = new Resend(process.env.RESEND_API_KEY)
@@ -56,9 +60,8 @@ export async function sendLoginCodeEmail(
 	email: string,
 	code: string,
 ): Promise<void> {
-	const emailFrom = process.env.EMAIL_FROM || 'noreply@example.com'
 	const { error } = await getResendClient().emails.send({
-		from: emailFrom,
+		from: getEmailFrom(),
 		to: email,
 		subject: `${code} — Din inloggningskod`,
 		html: buildOtpHtml(code),
@@ -128,10 +131,9 @@ export async function sendSecurityAlertEmail(
 		return
 	}
 
-	const emailFrom = process.env.EMAIL_FROM || 'noreply@example.com'
 	try {
 		const { error } = await getResendClient().emails.send({
-			from: emailFrom,
+			from: getEmailFrom(),
 			to: email,
 			subject: 'Säkerhetsvarning — dina sessioner har loggats ut',
 			html: buildSecurityAlertHtml(reason),

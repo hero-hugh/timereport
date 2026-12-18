@@ -18,7 +18,7 @@
 ### Flöde:
 1. Användare anger e-post
 2. Backend genererar 6-siffrig OTP-kod (giltig i 10 min)
-3. Koden printas i konsollen (e-postintegration senare)
+3. I produktion skickas koden via Resend. Inloggningskoder och säkerhetsvarningar använder `EMAIL_FROM` (standard: `Tidrapport <noreply@timereport.svens.tech>`).
 4. Användare anger koden
 5. Backend verifierar koden
 6. Om användare inte finns → skapas automatiskt

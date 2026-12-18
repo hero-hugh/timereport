@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sendMock = vi.fn()
 
@@ -8,12 +8,45 @@ vi.mock('resend', () => ({
 	},
 }))
 
-import { buildOtpHtml, sendLoginCodeEmail } from './email'
+import {
+	buildOtpHtml,
+	sendLoginCodeEmail,
+	sendSecurityAlertEmail,
+} from './email'
 
 describe('email', () => {
 	beforeEach(() => {
 		sendMock.mockReset()
 	})
+
+	afterEach(() => {
+		vi.unstubAllEnvs()
+	})
+
+	it.each([
+		[undefined, 'Tidrapport <noreply@timereport.svens.tech>'],
+		['', 'Tidrapport <noreply@timereport.svens.tech>'],
+		['custom@example.com', 'custom@example.com'],
+	])(
+		'uses the same sender for both emails with EMAIL_FROM=%s',
+		async (value, from) => {
+			vi.stubEnv('NODE_ENV', 'production')
+			vi.stubEnv('EMAIL_FROM', value)
+			sendMock.mockResolvedValue({ error: null })
+
+			await sendLoginCodeEmail('user@example.com', '123456')
+			await sendSecurityAlertEmail('user@example.com', 'Test')
+
+			expect(sendMock).toHaveBeenNthCalledWith(
+				1,
+				expect.objectContaining({ from }),
+			)
+			expect(sendMock).toHaveBeenNthCalledWith(
+				2,
+				expect.objectContaining({ from }),
+			)
+		},
+	)
 
 	describe('buildOtpHtml', () => {
 		it('should include the OTP code in the HTML', () => {
